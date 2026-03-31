@@ -63,7 +63,9 @@ export function Sidebar() {
       )}>
         <div className="flex h-full flex-col px-4 py-6">
         <div className="mb-8 flex items-center px-2">
-          <CheckSquare className="mr-2 h-8 w-8 text-indigo-600" />
+          <div className="mr-3 flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 overflow-hidden shadow-sm">
+            <img src="/assets/logo.svg" alt="Logo" className="h-full w-full object-cover scale-75" />
+          </div>
           <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
             TaskFlow
           </span>

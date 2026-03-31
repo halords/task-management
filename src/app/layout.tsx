@@ -8,6 +8,9 @@ const inter = Inter({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: 'TaskFlow | Enterprise Task Management',
   description: 'Scalable full-stack task management system with real-time updates and notifications.',
+  icons: {
+    icon: '/assets/favicon.png',
+  },
 };
 
 export const viewport: Viewport = {
