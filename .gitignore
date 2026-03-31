@@ -3,6 +3,7 @@ node_modules/
 www/
 android/
 ios/
+.next/
 
 # Local env
 .env.local
