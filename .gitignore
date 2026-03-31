@@ -1,0 +1,8 @@
+# Node / Capacitor
+node_modules/
+www/
+android/
+ios/
+
+# Local env
+.env.local

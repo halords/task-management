@@ -1,0 +1,7 @@
+{
+  "/(dashboard)/admin/tasks/page": "app/(dashboard)/admin/tasks/page.js",
+  "/(dashboard)/activities/new/page": "app/(dashboard)/activities/new/page.js",
+  "/(dashboard)/tasks/[id]/page": "app/(dashboard)/tasks/[id]/page.js",
+  "/(dashboard)/activities/page": "app/(dashboard)/activities/page.js",
+  "/(dashboard)/admin/users/page": "app/(dashboard)/admin/users/page.js"
+}
