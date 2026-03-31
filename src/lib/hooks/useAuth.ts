@@ -8,14 +8,15 @@ import { useAppStore } from '@/store/useAppStore';
 export function useAuth() {
   const supabase = createClient();
   const router = useRouter();
-  const { profile, setProfile, isLoading, setIsLoading } = useAppStore();
+  const { profile, setProfile, isLoading, setIsLoading, hasHydrated } = useAppStore();
 
   useEffect(() => {
     let isMounted = true;
 
     const getProfile = async () => {
-      // Background verify: If we have a profile, don't show the full-page spinner
-      if (!profile) {
+      // Only show global loading if we don't have a profile yet AND we haven't hydrated
+      // If we have a profile (even if stale), we show the UI immediately and verify in background
+      if (!profile && !hasHydrated) {
         setIsLoading(true);
       }
       
@@ -36,8 +37,8 @@ export function useAuth() {
           if (!error && isMounted) {
             setProfile(data);
           }
-        } else if (!session && isMounted) {
-          // Explicitly not logged in
+        } else if (!session && isMounted && hasHydrated) {
+          // Only redirect if we are SURE there is no session (hydrated)
           setProfile(null);
           router.push('/login');
         }
@@ -49,7 +50,10 @@ export function useAuth() {
       }
     };
 
-    getProfile();
+    // Only run the intensive profile check once or when hydration completes
+    if (hasHydrated || !profile) {
+      getProfile();
+    }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
@@ -78,8 +82,33 @@ export function useAuth() {
       isMounted = false;
       subscription.unsubscribe();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase]); // Only supabase as dependency
+  }, [supabase, hasHydrated, router]); // Remove profile from here to prevent infinite check loops, but use hasHydrated as trigger
+
+  // Real-time update for profile changes (role, etc)
+  useEffect(() => {
+    if (!profile?.id) return;
+
+    const channel = supabase
+      .channel(`profile-updates-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${profile.id}`,
+        },
+        (payload) => {
+          console.log('Real-time profile update received:', payload.new);
+          setProfile(payload.new as any);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [supabase, profile?.id, setProfile]);
 
   const signOut = async () => {
     try {

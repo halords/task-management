@@ -291,3 +291,11 @@ ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS remarks text;
 
 DROP TRIGGER IF EXISTS trigger_enforce_overdue ON public.tasks;
 DROP FUNCTION IF EXISTS public.enforce_overdue_status();
+
+-- #############################################################################
+-- 9. REALTIME CONFIGURATION
+-- #############################################################################
+-- Enable realtime for the profiles table to support instant sidebar/role updates
+-- NOTE: If applying manually, run this in the Supabase SQL Editor.
+ALTER PUBLICATION supabase_realtime ADD TABLE public.profiles;
+

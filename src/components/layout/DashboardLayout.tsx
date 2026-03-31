@@ -4,17 +4,19 @@ import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { useAppStore } from '@/store/useAppStore';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { profile, isLoading, signOut } = useAuth();
+  const { hasHydrated } = useAppStore();
   const [showError, setShowError] = useState(false);
 
   useEffect(() => {
-    // Only show error screen if we've waited 3 seconds and still have no profile
+    // Only show error screen if we've waited 3 seconds, hydrated, and still have no profile
     let timer: NodeJS.Timeout;
-    if (!profile && !isLoading) {
+    if (!profile && !isLoading && hasHydrated) {
       timer = setTimeout(() => {
         setShowError(true);
       }, 3000);
@@ -22,9 +24,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       setShowError(false);
     }
     return () => clearTimeout(timer);
-  }, [profile, isLoading]);
+  }, [profile, isLoading, hasHydrated]);
 
-  if (isLoading) {
+  // If we haven't hydrated from localStorage yet, or if useAuth is doing a hard load
+  if (!hasHydrated || (isLoading && !profile)) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-4">

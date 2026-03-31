@@ -8,6 +8,7 @@ interface AppState {
   notifications: Notification[];
   isLoading: boolean;
   isMobileMenuOpen: boolean;
+  hasHydrated: boolean;
   
   // Actions
   setProfile: (profile: Profile | null) => void;
@@ -18,6 +19,7 @@ interface AppState {
   markNotificationRead: (notificationId: string) => void;
   setIsLoading: (isLoading: boolean) => void;
   setIsMobileMenuOpen: (isOpen: boolean) => void;
+  setHasHydrated: (hasHydrated: boolean) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -28,6 +30,7 @@ export const useAppStore = create<AppState>()(
       notifications: [],
       isLoading: false,
       isMobileMenuOpen: false,
+      hasHydrated: false,
 
       setProfile: (profile) => set({ profile }),
       setTasks: (tasks) => set({ tasks }),
@@ -48,6 +51,7 @@ export const useAppStore = create<AppState>()(
         })),
       setIsLoading: (isLoading) => set({ isLoading }),
       setIsMobileMenuOpen: (isMobileMenuOpen) => set({ isMobileMenuOpen }),
+      setHasHydrated: (hasHydrated) => set({ hasHydrated }),
     }),
     {
       name: 'taskflow-auth-store',
@@ -56,6 +60,9 @@ export const useAppStore = create<AppState>()(
         profile: state.profile,
         tasks: state.tasks,
       }), // Only persist profile and tasks
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );

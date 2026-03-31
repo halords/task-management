@@ -12,7 +12,6 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<'user' | 'admin'>('user');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -29,7 +28,6 @@ export default function RegisterPage() {
       options: {
         data: {
           full_name: fullName,
-          role: role,
         },
       },
     });
@@ -105,38 +103,6 @@ export default function RegisterPage() {
               minLength={6}
             />
 
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Role
-              </label>
-              <div className="grid grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setRole('user')}
-                  className={`flex h-10 items-center justify-center rounded-lg border text-sm font-medium transition-all ${
-                    role === 'user' 
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-400' 
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-400'
-                  }`}
-                >
-                  User
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('admin')}
-                  className={`flex h-10 items-center justify-center rounded-lg border text-sm font-medium transition-all ${
-                    role === 'admin' 
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-400' 
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-400'
-                  }`}
-                >
-                  Admin
-                </button>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Admins can create and assign tasks. Users can submit proof of work.
-              </p>
-            </div>
 
             <Button
               type="submit"

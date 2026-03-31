@@ -21,6 +21,11 @@ create policy "Public profiles are viewable by everyone." on public.profiles for
 DROP POLICY IF EXISTS "Users can update own profile." ON public.profiles;
 create policy "Users can update own profile." on public.profiles for update using (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Admins can update any profile." ON public.profiles;
+create policy "Admins can update any profile." on public.profiles for update using (
+  exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
+);
+
 -- ACTIVITIES
 DROP POLICY IF EXISTS "Admins have full access to activities" ON public.activities;
 create policy "Admins have full access to activities" on public.activities
